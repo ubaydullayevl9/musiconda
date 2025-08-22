@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Search - Music Platform</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #121212; color: #fff; }
+        .card { margin-bottom: 10px; cursor: pointer; transition: background 0.2s; }
+        .card:hover { background-color: #1db95433; }
+        .active-track { background-color: #1db95466 !important; }
+        .search-input { width: 100%; margin-bottom: 15px; }
+        h2 { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>🔍 Поиск</h1>
+        <a href="/" class="btn btn-success">⬅️ На главную</a>
+    </div>
+
+    <form method="get" action="/search" class="mb-4">
+        <input type="text" name="q" value="{{ query }}" class="form-control search-input" placeholder="Искать музыку, артистов, плейлисты..." required>
+        <button type="submit" class="btn btn-primary mt-2">Найти</button>
+    </form>
+
+    {% if query %}
+        <h2>Музыка</h2>
+        <div id="musicList">
+            {% if music_results %}
+                {% for music in music_results %}
+                    <div class="card p-2 d-flex justify-content-between align-items-center music-card">
+                        <div>🎵 <strong>{{ music.title }}</strong> — {{ music.artist.name if music.artist else "Unknown Artist" }}</div>
+                        <span class="badge bg-primary rounded-pill">{{ music.duration }} сек.</span>
+                        <audio controls>
+                            <source src="{{ music.file_path }}" type="audio/mpeg">
+                                 Ваш браузер не поддерживает воспроизведение аудио.
+                        </audio>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>Ничего не найдено</p>
+            {% endif %}
+        </div>
+
+        <h2>Артисты</h2>
+        <div id="artistList">
+            {% if artist_results %}
+                {% for artist in artist_results %}
+                    <div class="card p-2">👤 {{ artist.name }}</div>
+                {% endfor %}
+            {% else %}
+                <p>Ничего не найдено</p>
+            {% endif %}
+        </div>
+
+        <h2>Плейлисты</h2>
+        <div id="playlistList">
+            {% if playlist_results %}
+                {% for playlist in playlist_results %}
+                    <div class="card p-2 d-flex justify-content-between align-items-center">
+                        📂 <strong>{{ playlist.name }}</strong>
+                        <span class="badge bg-success rounded-pill">{{ playlist.musics|length if playlist.musics else 0 }} трек(ов)</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>Ничего не найдено</p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+<script>
+    // Подсветка выбранного трека
+    document.querySelectorAll('.music-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.music-card').forEach(c => c.classList.remove('active-track'));
+            card.classList.add('active-track');
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Music Platform</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body { background-color: #121212; color: #fff; }
+        .card { margin-bottom: 10px; cursor: pointer; transition: background 0.2s; }
+        .card:hover { background-color: #1db95433; }
+        .active-track { background-color: #1db95466 !important; }
+        .search-input { width: 100%; margin-bottom: 15px; }
+        audio { width: 100%; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>🎵 Music Platform</h1>
+        <a href="/search" class="btn btn-success">🔍 Поиск</a>
+    </div>
+
+    <!-- Блок с музыкой -->
+    <div class="mb-5">
+        <h2>Музыка</h2>
+        <div id="musicList">
+            {% for music in music_list %}
+            <div class="card p-2 d-flex flex-column justify-content-between align-items-start music-card">
+                <div>
+                    <strong>{{ music.title }}</strong> — {{ music.artist.name if music.artist else "Unknown Artist" }}
+                </div>
+                <span class="badge bg-primary rounded-pill">{{ music.duration }} sec</span>
+                {% if music.file_path %}
+                <audio controls>
+                    <source src="{{ music.file_path }}" type="audio/mpeg">
+                    Ваш браузер не поддерживает воспроизведение аудио.
+                </audio>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Блок с плейлистами -->
+    <div class="mb-5">
+        <h2>Плейлисты</h2>
+        <div id="playlistList">
+            {% for playlist in playlist_list %}
+            <div class="card p-2 d-flex justify-content-between align-items-center">
+                <strong>{{ playlist.name }}</strong>
+                <span class="badge bg-success rounded-pill">{{ playlist.musics|length }} трек(ов)</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Подсветка выбранного трека
+    document.querySelectorAll('.music-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.music-card').forEach(c => c.classList.remove('active-track'));
+            card.classList.add('active-track');
+        });
+    });
+
+    // Поиск по странице
+    const searchInput = document.getElementById('searchQuery');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.toLowerCase();
+
+            document.querySelectorAll('#musicList .music-card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+
+            document.querySelectorAll('#artistList .card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(q) ? 'block' : 'none';
+            });
+
+            document.querySelectorAll('#playlistList .card').forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+        });
+    }
+</script>
+
+</body>
+</html>

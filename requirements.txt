@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+alembic
+python-multipart
+passlib
+python-jose
+fastapi-admin[ormar]
+jinja2
+aiohttp
